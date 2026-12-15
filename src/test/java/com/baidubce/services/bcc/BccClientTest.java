@@ -117,6 +117,16 @@ import com.baidubce.services.bcc.model.keypair.KeypairListResponse;
 import com.baidubce.services.bcc.model.keypair.KeypairModel;
 import com.baidubce.services.bcc.model.keypair.KeypairRenameRequest;
 import com.baidubce.services.bcc.model.keypair.KeypairUpdateDescRequest;
+import com.baidubce.services.bcc.model.mc.CreateMigrateTaskRequest;
+import com.baidubce.services.bcc.model.mc.CreateMigrateTaskResponse;
+import com.baidubce.services.bcc.model.mc.DeleteMigrateSourcesRequest;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateSourcesRequest;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateSourcesResponse;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateTasksRequest;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateTasksResponse;
+import com.baidubce.services.bcc.model.mc.FinishIncrementalMigrateRequest;
+import com.baidubce.services.bcc.model.mc.MigrateTaskIdsRequest;
+import com.baidubce.services.bcc.model.mc.StartIncrementalMigrateRequest;
 import com.baidubce.services.bcc.model.region.DescribeRegionsRequest;
 import com.baidubce.services.bcc.model.region.DescribeRegionsResponse;
 import com.baidubce.services.bcc.model.reversed.ReservedTagsRequest;
@@ -2173,6 +2183,98 @@ public class BccClientTest {
 
             ListTaskByMarkerResponse response = client.listTask(request);
             toJsonPrettyString("listTask", response);
+        }
+    }
+
+    public static class McTest extends BccBase {
+
+        protected BccClient client;
+
+        @Before
+        public void setUp() {
+            super.setUp();
+            String bccGlobalRegionEndpoint = "bcc.baidubce.com";
+            config.setEndpoint(bccGlobalRegionEndpoint);
+            client = new BccClient(config);
+        }
+
+        @After
+        public void tearDown() {
+            // do something
+            super.tearDown();
+        }
+
+        @Test
+        public void describeMigrateSources() {
+            DescribeMigrateSourcesRequest request = new DescribeMigrateSourcesRequest();
+            request.setMaxKeys(10);
+            DescribeMigrateSourcesResponse response = client.describeMigrateSources(request);
+            toJsonPrettyString("describeMigrateSources", response);
+        }
+
+        @Test
+        public void deleteMigrateSources() {
+            DeleteMigrateSourcesRequest request = new DeleteMigrateSourcesRequest();
+            request.setMigrateSourceIds(Collections.singletonList("s-placeholder-source"));
+            client.deleteMigrateSources(request);
+        }
+
+        @Test
+        public void createMigrateTask() {
+            CreateMigrateTaskRequest request = new CreateMigrateTaskRequest();
+            request.setMigrateTaskName("java-sdk-mc-test");
+            request.setMigrateSourceIds(Collections.singletonList("s-placeholder-source"));
+            request.setTargetType("IMAGE");
+            request.setRegionId("bj");
+            request.setZoneName("cn-bj-a");
+            request.setNetMode("public");
+            request.setImageName("java-sdk-mc-image");
+            CreateMigrateTaskResponse response = client.createMigrateTask(request);
+            toJsonPrettyString("createMigrateTask", response);
+        }
+
+        @Test
+        public void deleteMigrateTasks() {
+            MigrateTaskIdsRequest request = new MigrateTaskIdsRequest();
+            request.setMigrateTaskIds(Collections.singletonList("t-placeholder-task"));
+            client.deleteMigrateTasks(request);
+        }
+
+        @Test
+        public void startMigrateTask() {
+            MigrateTaskIdsRequest request = new MigrateTaskIdsRequest();
+            request.setMigrateTaskIds(Collections.singletonList("t-placeholder-task"));
+            client.startMigrateTask(request);
+        }
+
+        @Test
+        public void pauseMigrateTask() {
+            MigrateTaskIdsRequest request = new MigrateTaskIdsRequest();
+            request.setMigrateTaskIds(Collections.singletonList("t-placeholder-task"));
+            client.pauseMigrateTask(request);
+        }
+
+        @Test
+        public void startIncrementalMigrate() {
+            StartIncrementalMigrateRequest request = new StartIncrementalMigrateRequest();
+            request.setMigrateTaskIds(Collections.singletonList("t-placeholder-task"));
+            client.startIncrementalMigrate(request);
+        }
+
+        @Test
+        public void finishIncrementalMigrate() {
+            FinishIncrementalMigrateRequest request = new FinishIncrementalMigrateRequest();
+            request.setMigrateTaskIds(Collections.singletonList("t-placeholder-task"));
+            request.setLastSync(true);
+            client.finishIncrementalMigrate(request);
+        }
+
+        @Test
+        public void describeMigrateTasks() {
+            DescribeMigrateTasksRequest request = new DescribeMigrateTasksRequest();
+            request.setMaxKeys(10);
+            DescribeMigrateTasksResponse response = client.describeMigrateTasks(request);
+            toJsonPrettyString("describeMigrateTasks", response);
         }
     }
 

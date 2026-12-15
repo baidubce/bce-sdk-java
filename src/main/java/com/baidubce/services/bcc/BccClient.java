@@ -168,6 +168,17 @@ import com.baidubce.services.bcc.model.keypair.KeypairModel;
 import com.baidubce.services.bcc.model.keypair.KeypairRenameRequest;
 import com.baidubce.services.bcc.model.keypair.KeypairResponse;
 import com.baidubce.services.bcc.model.keypair.KeypairUpdateDescRequest;
+import com.baidubce.services.bcc.model.mc.CreateMigrateTaskRequest;
+import com.baidubce.services.bcc.model.mc.CreateMigrateTaskResponse;
+import com.baidubce.services.bcc.model.mc.DeleteMigrateSourcesRequest;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateSourcesRequest;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateSourcesResponse;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateTasksRequest;
+import com.baidubce.services.bcc.model.mc.DescribeMigrateTasksResponse;
+import com.baidubce.services.bcc.model.mc.FinishIncrementalMigrateRequest;
+import com.baidubce.services.bcc.model.mc.McAction;
+import com.baidubce.services.bcc.model.mc.MigrateTaskIdsRequest;
+import com.baidubce.services.bcc.model.mc.StartIncrementalMigrateRequest;
 import com.baidubce.services.bcc.model.region.DescribeRegionsRequest;
 import com.baidubce.services.bcc.model.region.DescribeRegionsResponse;
 import com.baidubce.services.bcc.model.reversed.CreateReservedInstanceResponse;
@@ -424,6 +435,11 @@ public class BccClient extends AbstractBceClient {
     private static final String CLUSTER_NAME_MESSAGE_KEY = "clusterName";
 
     private static final String ZONE_NAME_MESSAGE_KEY = "zoneName";
+    private static final String MIGRATE_SOURCE_IDS_MESSAGE_KEY = "migrateSourceIds";
+    private static final String MIGRATE_TASK_IDS_MESSAGE_KEY = "migrateTaskIds";
+    private static final String TARGET_TYPE_MESSAGE_KEY = "targetType";
+    private static final String REGION_ID_MESSAGE_KEY = "regionId";
+    private static final String NET_MODE_MESSAGE_KEY = "netMode";
     private static final String VOLUME_CLUSTER_PREFIX = "volume/cluster";
     private static final String UUID_FLAG = "uuidFlag";
     private static final String GET_PRICE = "getPrice";
@@ -4481,6 +4497,145 @@ public class BccClient extends AbstractBceClient {
                 VOLUME_PREFIX, DISK_QUOTA);
         internalRequest.addParameter(ZONE_NAME, request.getZoneName());
         return invokeHttpClient(internalRequest, GetDiskQuotaResponse.class);
+    }
+
+    /**
+     * Describe the migrate sources of the server migration center.
+     *
+     * @param request The request containing the filter conditions and the marker.
+     * @return The response containing the migrate sources of the current page.
+     */
+    public DescribeMigrateSourcesResponse describeMigrateSources(DescribeMigrateSourcesRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.DescribeMigrateSources.name());
+        fillPayload(internalRequest, request);
+        return invokeHttpClient(internalRequest, DescribeMigrateSourcesResponse.class);
+    }
+
+    /**
+     * Delete the migrate sources of the server migration center.
+     * The sources which are used by a running migrate task can not be deleted.
+     *
+     * @param request The request containing the ids of the migrate sources.
+     */
+    public void deleteMigrateSources(DeleteMigrateSourcesRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateSourceIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_SOURCE_IDS_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.DeleteMigrateSources.name());
+        fillPayload(internalRequest, request);
+        invokeHttpClient(internalRequest, AbstractBceResponse.class);
+    }
+
+    /**
+     * Create the migrate tasks of the server migration center, one task for each migrate source.
+     *
+     * @param request The request containing the migrate sources and the task configuration.
+     * @return The response containing the ids of the created migrate tasks.
+     */
+    public CreateMigrateTaskResponse createMigrateTask(CreateMigrateTaskRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateSourceIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_SOURCE_IDS_MESSAGE_KEY));
+        checkStringNotEmpty(request.getTargetType(), checkEmptyExceptionMessageFormat(TARGET_TYPE_MESSAGE_KEY));
+        checkStringNotEmpty(request.getRegionId(), checkEmptyExceptionMessageFormat(REGION_ID_MESSAGE_KEY));
+        checkStringNotEmpty(request.getZoneName(), checkEmptyExceptionMessageFormat(ZONE_NAME_MESSAGE_KEY));
+        checkStringNotEmpty(request.getNetMode(), checkEmptyExceptionMessageFormat(NET_MODE_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.CreateMigrateTask.name());
+        fillPayload(internalRequest, request);
+        return invokeHttpClient(internalRequest, CreateMigrateTaskResponse.class);
+    }
+
+    /**
+     * Delete the migrate tasks of the server migration center.
+     *
+     * @param request The request containing the ids of the migrate tasks.
+     */
+    public void deleteMigrateTasks(MigrateTaskIdsRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateTaskIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_TASK_IDS_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.DeleteMigrateTasks.name());
+        fillPayload(internalRequest, request);
+        invokeHttpClient(internalRequest, AbstractBceResponse.class);
+    }
+
+    /**
+     * Start the migrate tasks of the server migration center.
+     *
+     * @param request The request containing the ids of the migrate tasks.
+     */
+    public void startMigrateTask(MigrateTaskIdsRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateTaskIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_TASK_IDS_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.StartMigrateTask.name());
+        fillPayload(internalRequest, request);
+        invokeHttpClient(internalRequest, AbstractBceResponse.class);
+    }
+
+    /**
+     * Pause the migrate tasks of the server migration center.
+     *
+     * @param request The request containing the ids of the migrate tasks.
+     */
+    public void pauseMigrateTask(MigrateTaskIdsRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateTaskIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_TASK_IDS_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.PauseMigrateTask.name());
+        fillPayload(internalRequest, request);
+        invokeHttpClient(internalRequest, AbstractBceResponse.class);
+    }
+
+    /**
+     * Start the incremental migration of the migrate tasks.
+     *
+     * @param request The request containing the ids of the migrate tasks.
+     */
+    public void startIncrementalMigrate(StartIncrementalMigrateRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateTaskIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_TASK_IDS_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.StartIncrementalMigrate.name());
+        fillPayload(internalRequest, request);
+        invokeHttpClient(internalRequest, AbstractBceResponse.class);
+    }
+
+    /**
+     * Finish the incremental migration of the migrate tasks.
+     *
+     * @param request The request containing the ids of the migrate tasks and the last sync flag.
+     */
+    public void finishIncrementalMigrate(FinishIncrementalMigrateRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        checkListNotEmpty(request.getMigrateTaskIds(),
+                checkEmptyExceptionMessageFormat(MIGRATE_TASK_IDS_MESSAGE_KEY));
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.FinishIncrementalMigrate.name());
+        fillPayload(internalRequest, request);
+        invokeHttpClient(internalRequest, AbstractBceResponse.class);
+    }
+
+    /**
+     * Describe the migrate tasks of the server migration center.
+     *
+     * @param request The request containing the filter conditions and the marker.
+     * @return The response containing the migrate tasks of the current page.
+     */
+    public DescribeMigrateTasksResponse describeMigrateTasks(DescribeMigrateTasksRequest request) {
+        checkNotNull(request, REQUEST_NULL_ERROR_MESSAGE);
+        InternalRequest internalRequest = createActionNameRequest(request, HttpMethodName.POST,
+                McAction.DescribeMigrateTasks.name());
+        fillPayload(internalRequest, request);
+        return invokeHttpClient(internalRequest, DescribeMigrateTasksResponse.class);
     }
 
 }

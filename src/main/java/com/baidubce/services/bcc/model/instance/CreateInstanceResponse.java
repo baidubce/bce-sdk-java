@@ -27,6 +27,8 @@ public class CreateInstanceResponse extends AbstractBceResponse {
      */
     private List<String> instanceIds;
 
+    private List<String> reservedInstanceIds;
+
     private List<String> warningList;
 
     private String orderId;
@@ -35,8 +37,16 @@ public class CreateInstanceResponse extends AbstractBceResponse {
         return instanceIds;
     }
 
+    public List<String> getReservedInstanceIds() {
+        return reservedInstanceIds;
+    }
+
     public void setInstanceIds(List<String> instanceIds) {
         this.instanceIds = instanceIds;
+    }
+
+    public void setReservedInstanceIds(List<String> reservedInstanceIds) {
+        this.reservedInstanceIds = reservedInstanceIds;
     }
 
     @Override

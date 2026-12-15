@@ -16,6 +16,7 @@ import com.baidubce.auth.BceCredentials;
 import com.baidubce.model.AbstractBceRequest;
 import com.baidubce.services.bcc.model.Billing;
 import com.baidubce.services.bcc.model.CreateCdsModel;
+import com.baidubce.services.bcc.model.CreateReservedInstancesModel;
 import com.baidubce.services.bcc.model.TagModel;
 import com.baidubce.services.bcc.model.volume.EphemeralDisk;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -308,6 +309,16 @@ public class CreateInstanceRequest extends AbstractBceRequest {
      * Manage NPS on AMD platforms. Manage NUMA on Intel platforms.
      */
     private String numaConfig;
+
+    public CreateReservedInstancesModel getReservedInstance() {
+        return reservedInstance;
+    }
+
+    public void setReservedInstance(CreateReservedInstancesModel reservedInstance) {
+        this.reservedInstance = reservedInstance;
+    }
+
+    private CreateReservedInstancesModel reservedInstance;
 
     /**
      * Configure optional client token for the request. The request will be idempotent if client token is provided.
@@ -630,6 +641,12 @@ public class CreateInstanceRequest extends AbstractBceRequest {
      */
     public CreateInstanceRequest withBilling(Billing billing) {
         this.billing = billing;
+        return this;
+    }
+
+    public CreateInstanceRequest withCreateReservedInstancesModel(CreateReservedInstancesModel
+                                                                          createReservedInstancesModel) {
+        this.reservedInstance = createReservedInstancesModel;
         return this;
     }
 
